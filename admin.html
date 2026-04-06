@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — KU Events</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:#0d1b3e; --blue:#1a3a7c; --gold:#f5a623;
+  --white:#f9f7f2; --gray:#6b7a99; --light:#eef1f8;
+  --green:#2e7d32; --red:#c62828;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:#f4f6fb;color:var(--navy);}
+
+header{
+  background:var(--navy); padding:0 40px;
+  display:flex;align-items:center;justify-content:space-between;height:64px;
+}
+.logo{display:flex;align-items:center;gap:12px;}
+.logo-circle{width:38px;height:38px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:14px;color:var(--navy);}
+.logo-text h1{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:#fff;}
+.logo-text p{font-size:11px;color:var(--gold);text-transform:uppercase;letter-spacing:1px;}
+.admin-badge{background:rgba(245,166,35,.2);color:var(--gold);padding:5px 14px;border-radius:100px;font-size:12px;font-weight:600;}
+a.back-link{color:rgba(255,255,255,.6);text-decoration:none;font-size:13px;transition:color .2s;}
+a.back-link:hover{color:#fff;}
+
+.wrap{max-width:1400px;margin:0 auto;padding:36px 40px 80px;}
+
+/* Stats bar */
+.stats-bar{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:32px;
+}
+.stat-card{
+  background:#fff;border-radius:14px;padding:22px 24px;
+  box-shadow:0 4px 16px rgba(13,27,62,.08);
+  border-left:4px solid var(--gold);
+}
+.stat-card.blue{border-left-color:var(--blue);}
+.stat-card.green{border-left-color:#43a047;}
+.stat-card.red{border-left-color:#e53935;}
+.stat-num{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:var(--navy);}
+.stat-label{font-size:13px;color:var(--gray);margin-top:4px;}
+
+/* Toolbar */
+.toolbar{
+  display:flex;align-items:center;gap:14px;margin-bottom:20px;flex-wrap:wrap;
+}
+.toolbar-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;flex:1;}
+input.search{
+  padding:9px 16px;border:1.5px solid #dde3f0;border-radius:8px;
+  font-family:'DM Sans',sans-serif;font-size:14px;color:var(--navy);
+  background:#fff;outline:none;width:220px;
+}
+input.search:focus{border-color:var(--blue);}
+select.filter{
+  padding:9px 14px;border:1.5px solid #dde3f0;border-radius:8px;
+  font-family:'DM Sans',sans-serif;font-size:14px;color:var(--navy);
+  background:#fff;outline:none;cursor:pointer;
+}
+.btn-export{
+  background:var(--navy);color:#fff;border:none;
+  padding:10px 20px;border-radius:8px;
+  font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;
+  cursor:pointer;transition:background .2s;
+}
+.btn-export:hover{background:var(--blue);}
+
+/* Table */
+.table-wrap{
+  background:#fff;border-radius:14px;
+  box-shadow:0 4px 24px rgba(13,27,62,.09);
+  overflow:hidden;
+}
+.db-label{
+  background:var(--navy);color:rgba(255,255,255,.7);
+  padding:10px 24px;font-family:'DM Mono',monospace;font-size:12px;
+  letter-spacing:.5px;
+  display:flex;align-items:center;gap:12px;
+}
+.db-label strong{color:var(--gold);}
+.dot{width:10px;height:10px;border-radius:50%;}
+.dot.red{background:#ff5f56;}.dot.yellow{background:#ffbd2e;}.dot.green{background:#27c93f;}
+
+table{width:100%;border-collapse:collapse;}
+thead tr{background:var(--light);}
+th{
+  padding:12px 16px;text-align:left;
+  font-size:11px;font-weight:700;
+  color:var(--gray);text-transform:uppercase;letter-spacing:.8px;
+  border-bottom:1px solid #e5eaf5;white-space:nowrap;
+}
+td{
+  padding:13px 16px;
+  font-size:13px;color:var(--navy);
+  border-bottom:1px solid #f0f4fb;
+  vertical-align:middle;
+}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#f8faff;}
+.mono{font-family:'DM Mono',monospace;font-size:12px;}
+.badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 10px;border-radius:100px;
+  font-size:11px;font-weight:600;
+}
+.badge.confirmed{background:#e8f5e9;color:#2e7d32;}
+.badge.pending{background:#fff3e0;color:#e65100;}
+.reg-id{
+  font-family:'DM Mono',monospace;font-size:13px;font-weight:500;
+  color:var(--blue);
+}
+.no-data{text-align:center;padding:60px 20px;color:var(--gray);}
+.loading{text-align:center;padding:60px 20px;color:var(--gray);}
+.spinner{width:32px;height:32px;border:3px solid #e0e5f0;border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* DB Info box */
+.db-info-box{
+  background:#fff;border-radius:14px;
+  box-shadow:0 4px 16px rgba(13,27,62,.08);
+  padding:24px 28px;margin-bottom:28px;
+  border:1.5px dashed #c8d2e8;
+}
+.db-info-box h3{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.db-path{
+  font-family:'DM Mono',monospace;font-size:13px;
+  background:var(--light);padding:10px 16px;border-radius:8px;
+  color:var(--blue);word-break:break-all;margin-bottom:10px;
+}
+.db-info-box p{font-size:13px;color:var(--gray);line-height:1.7;}
+.schema-box{
+  margin-top:14px;background:#1a1a2e;border-radius:8px;padding:16px 20px;
+  font-family:'DM Mono',monospace;font-size:12px;color:#a8b8e8;
+  line-height:1.8;overflow-x:auto;white-space:pre;
+}
+.schema-box .kw{color:#f5a623;}.schema-box .col{color:#7ec8e3;}.schema-box .type{color:#c3e88d;}
+
+/* Pagination */
+.pager{display:flex;align-items:center;justify-content:center;gap:8px;padding:20px;border-top:1px solid #f0f4fb;}
+.page-btn{
+  width:34px;height:34px;border:1.5px solid #dde3f0;background:#fff;
+  border-radius:8px;cursor:pointer;font-size:14px;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;color:var(--navy);
+}
+.page-btn:hover,.page-btn.active{background:var(--navy);color:#fff;border-color:var(--navy);}
+.page-info{font-size:13px;color:var(--gray);padding:0 8px;}
+
+@media(max-width:900px){
+  .wrap{padding:24px 16px 60px;}
+  .stats-bar{grid-template-columns:1fr 1fr;}
+  table{font-size:12px;}
+  th,td{padding:10px 10px;}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <div class="logo-circle">KU</div>
+    <div class="logo-text">
+      <h1>Karnavati University</h1>
+      <p>Admin Panel</p>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:16px;">
+    <span class="admin-badge">🔐 Admin View</span>
+    <a href="/" class="back-link">← Back to Portal</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- Stats -->
+  <div class="stats-bar" id="stats-bar">
+    <div class="stat-card"><div class="stat-num" id="s-total">—</div><div class="stat-label">Total Registrations</div></div>
+    <div class="stat-card blue"><div class="stat-num" id="s-events">—</div><div class="stat-label">Active Events</div></div>
+    <div class="stat-card green"><div class="stat-num" id="s-confirmed">—</div><div class="stat-label">Confirmed</div></div>
+    <div class="stat-card red"><div class="stat-num" id="s-today">—</div><div class="stat-label">Registered Today</div></div>
+  </div>
+
+  <!-- DB Info -->
+  <div class="db-info-box">
+    <h3>🗄️ Database Information <span style="font-size:12px;font-weight:400;color:var(--gray);margin-left:8px;">(For Assessment Review)</span></h3>
+    <div class="db-path" id="db-path">ku_events.db — SQLite Database (same folder as app.py)</div>
+    <p>This application uses <strong>SQLite</strong> — a file-based relational database stored directly on your computer. No server setup needed. The <code>.db</code> file can be opened with any SQLite viewer (e.g. DB Browser for SQLite, DBeaver, or VS Code SQLite extension).</p>
+    <div class="schema-box"><span class="kw">TABLE</span> <span class="col">registrations</span> (
+  <span class="col">id</span>               <span class="type">INTEGER</span>  PRIMARY KEY AUTOINCREMENT,
+  <span class="col">full_name</span>        <span class="type">TEXT</span>     NOT NULL,
+  <span class="col">ku_id</span>            <span class="type">TEXT</span>     NOT NULL,        -- e.g. KU22CS0123
+  <span class="col">email</span>            <span class="type">TEXT</span>     NOT NULL,
+  <span class="col">phone</span>            <span class="type">TEXT</span>     NOT NULL,
+  <span class="col">semester</span>         <span class="type">INTEGER</span>  NOT NULL,
+  <span class="col">branch</span>           <span class="type">TEXT</span>     NOT NULL,
+  <span class="col">event_name</span>       <span class="type">TEXT</span>     NOT NULL,
+  <span class="col">event_date</span>       <span class="type">TEXT</span>     NOT NULL,
+  <span class="col">event_venue</span>      <span class="type">TEXT</span>     NOT NULL,
+  <span class="col">tshirt_size</span>      <span class="type">TEXT</span>,
+  <span class="col">dietary_pref</span>     <span class="type">TEXT</span>,
+  <span class="col">registered_at</span>    <span class="type">TEXT</span>     NOT NULL,   -- YYYY-MM-DD HH:MM:SS
+  <span class="col">payment_status</span>   <span class="type">TEXT</span>     DEFAULT 'Pending',
+  <span class="col">notes</span>            <span class="type">TEXT</span>
+)</div>
+  </div>
+
+  <!-- Table -->
+  <div class="toolbar">
+    <div class="toolbar-title">All Registrations</div>
+    <input class="search" type="text" id="search-inp" placeholder="🔍  Search name, KU ID, event…" oninput="filterTable()">
+    <select class="filter" id="filter-event" onchange="filterTable()">
+      <option value="">All Events</option>
+    </select>
+    <button class="btn-export" onclick="exportCSV()">⬇ Export CSV</button>
+    <button class="btn-export" style="background:#2e7d32" onclick="location.reload()">↻ Refresh</button>
+  </div>
+
+  <div class="table-wrap">
+    <div class="db-label">
+      <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+      &nbsp; sqlite3 &gt; <strong>ku_events.db</strong> &nbsp;|&nbsp; SELECT * FROM registrations ORDER BY registered_at DESC;
+    </div>
+    <div id="table-container">
+      <div class="loading"><div class="spinner"></div>Loading database…</div>
+    </div>
+  </div>
+</div>
+
+<script>
+let allRegs = [];
+let filtered = [];
+let page = 1;
+const PAGE_SIZE = 15;
+
+async function load() {
+  try {
+    const [regsRes, eventsRes] = await Promise.all([
+      fetch('/api/registrations'),
+      fetch('/api/events')
+    ]);
+    allRegs = await regsRes.json();
+    const events = await eventsRes.json();
+
+    // Stats
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('s-total').textContent = allRegs.length;
+    document.getElementById('s-events').textContent = events.length;
+    document.getElementById('s-confirmed').textContent = allRegs.filter(r=>r.payment_status==='Confirmed').length;
+    document.getElementById('s-today').textContent = allRegs.filter(r=>r.registered_at&&r.registered_at.startsWith(today)).length;
+
+    // Event filter
+    const sel = document.getElementById('filter-event');
+    const evNames = [...new Set(allRegs.map(r=>r.event_name))];
+    evNames.forEach(n=>{
+      const o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o);
+    });
+
+    filtered = [...allRegs];
+    renderTable();
+  } catch(e) {
+    document.getElementById('table-container').innerHTML = '<p class="no-data">Failed to load data.</p>';
+  }
+}
+
+function filterTable() {
+  const q = document.getElementById('search-inp').value.toLowerCase();
+  const ev = document.getElementById('filter-event').value;
+  filtered = allRegs.filter(r => {
+    const matchQ = !q || [r.full_name,r.ku_id,r.event_name,r.email,r.branch].some(f=>f&&f.toLowerCase().includes(q));
+    const matchEv = !ev || r.event_name===ev;
+    return matchQ && matchEv;
+  });
+  page=1; renderTable();
+}
+
+function renderTable() {
+  const start = (page-1)*PAGE_SIZE;
+  const rows = filtered.slice(start, start+PAGE_SIZE);
+  const totalPages = Math.ceil(filtered.length/PAGE_SIZE)||1;
+
+  if (!filtered.length) {
+    document.getElementById('table-container').innerHTML = '<p class="no-data">No records found.</p>';
+    return;
+  }
+
+  const html = `
+    <div style="overflow-x:auto">
+    <table>
+      <thead>
+        <tr>
+          <th>Reg ID</th>
+          <th>Full Name</th>
+          <th>KU ID</th>
+          <th>Semester</th>
+          <th>Branch / Program</th>
+          <th>Event</th>
+          <th>Event Date</th>
+          <th>Venue</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>T-Shirt</th>
+          <th>Diet</th>
+          <th>Status</th>
+          <th>Registered At</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows.map(r=>`
+          <tr>
+            <td><span class="reg-id">#${String(r.id).padStart(4,'0')}</span></td>
+            <td><strong>${esc(r.full_name)}</strong></td>
+            <td><span class="mono">${esc(r.ku_id)}</span></td>
+            <td style="text-align:center">Sem ${r.semester}</td>
+            <td>${esc(r.branch)}</td>
+            <td><strong>${esc(r.event_name)}</strong></td>
+            <td><span class="mono">${r.event_date}</span></td>
+            <td>${esc(r.event_venue)}</td>
+            <td style="font-size:12px">${esc(r.email)}</td>
+            <td><span class="mono">${esc(r.phone)}</span></td>
+            <td>${r.tshirt_size||'—'}</td>
+            <td>${r.dietary_pref||'—'}</td>
+            <td><span class="badge ${r.payment_status==='Confirmed'?'confirmed':'pending'}">${r.payment_status==='Confirmed'?'✓':''} ${esc(r.payment_status)}</span></td>
+            <td><span class="mono" style="font-size:11px">${r.registered_at}</span></td>
+            <td style="font-size:12px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.notes||'')}">${r.notes||'—'}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+    </div>
+    <div class="pager">
+      <span class="page-info">Showing ${start+1}–${Math.min(start+PAGE_SIZE,filtered.length)} of ${filtered.length}</span>
+      ${Array.from({length:totalPages},(_,i)=>`
+        <button class="page-btn ${i+1===page?'active':''}" onclick="goPage(${i+1})">${i+1}</button>
+      `).join('')}
+    </div>
+  `;
+  document.getElementById('table-container').innerHTML = html;
+}
+
+function goPage(p){page=p;renderTable();}
+function esc(s){return s?String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'):'—';}
+
+function exportCSV() {
+  if (!filtered.length){alert('No data to export.');return;}
+  const cols=['id','full_name','ku_id','email','phone','semester','branch','event_name','event_date','event_venue','tshirt_size','dietary_pref','registered_at','payment_status','notes'];
+  const header = cols.join(',');
+  const rows = filtered.map(r=>cols.map(c=>{
+    const v = r[c]===null||r[c]===undefined?'':String(r[c]);
+    return v.includes(',') ? `"${v.replace(/"/g,'""')}"` : v;
+  }).join(','));
+  const csv = [header,...rows].join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='ku_event_registrations.csv';
+  a.click();
+}
+
+load();
+</script>
+</body>
+</html>
